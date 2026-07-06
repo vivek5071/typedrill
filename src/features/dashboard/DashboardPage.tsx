@@ -7,15 +7,11 @@ import {
   type StoredProgress,
 } from "../../persistence/db";
 
-function formatDueDate(dueAt: string | null) {
-  if (!dueAt) {
-    return "After this lesson";
-  }
-
+function formatDueDate(dueAt: string) {
   const due = new Date(dueAt);
 
   if (due <= new Date()) {
-    return "Due now";
+    return "now";
   }
 
   return new Intl.DateTimeFormat(undefined, {
@@ -49,20 +45,42 @@ export function DashboardPage() {
     };
   }, []);
 
+  const completedOf = (lessonId: string) =>
+    progressById[lessonId]?.completedStepIds.length ?? 0;
+
   const totalSteps = lessons.reduce(
     (sum, lesson) => sum + lesson.steps.length,
     0,
   );
-  const completedSteps = lessons.reduce((sum, lesson) => {
-    const done = progressById[lesson.id]?.completedStepIds.length ?? 0;
-    return sum + done;
-  }, 0);
+  const completedSteps = lessons.reduce(
+    (sum, lesson) => sum + completedOf(lesson.id),
+    0,
+  );
   const percentage = Math.round((completedSteps / totalSteps) * 100);
+
+  const now = new Date();
   const dueCount = getDueReviews(
     Object.values(progressById),
     lessons,
-    new Date(),
+    now,
   ).length;
+  const nextDueAt = Object.values(progressById)
+    .map((progress) => progress.dueAt)
+    .filter(
+      (dueAt): dueAt is string => dueAt !== null && new Date(dueAt) > now,
+    )
+    .sort()[0];
+
+  // The one thing to do right now: first lesson with steps remaining.
+  const nextLesson = lessons.find(
+    (lesson) => completedOf(lesson.id) < lesson.steps.length,
+  );
+  const laterLessons = lessons.filter((lesson) => lesson !== nextLesson);
+
+  const nextCompleted = nextLesson ? completedOf(nextLesson.id) : 0;
+  const nextTotal = nextLesson?.steps.length ?? 0;
+  const nextPercent =
+    nextTotal > 0 ? Math.round((nextCompleted / nextTotal) * 100) : 0;
 
   return (
     <div className="dashboard">
@@ -92,48 +110,107 @@ export function DashboardPage() {
         </div>
       </section>
 
-      <section className="dashboard__grid" aria-label="Today's learning plan">
-        {lessons.map((lesson) => {
-          const progress = progressById[lesson.id];
-          const completed = progress?.completedStepIds.length ?? 0;
-          const total = lesson.steps.length;
-          const lessonPercent = Math.round((completed / total) * 100);
+      {nextLesson ? (
+        <section className="resume-panel" aria-label="Continue learning">
+          <div className="resume-panel__meta">
+            <span className="status-dot" aria-hidden="true" />
+            <span>
+              {progressById[nextLesson.id]?.masteryLevel ?? "new"}
+            </span>
+          </div>
+          <p className="eyebrow">{nextLesson.block}</p>
+          <h2>{nextLesson.title}</h2>
+          <p>{nextLesson.summary}</p>
 
-          return (
-            <article className="resume-panel" key={lesson.id}>
-              <div className="resume-panel__meta">
-                <span className="status-dot" aria-hidden="true" />
-                <span>{progress?.masteryLevel ?? "new"}</span>
-              </div>
-              <p className="eyebrow">{lesson.block}</p>
-              <h2>{lesson.title}</h2>
-              <p>{lesson.summary}</p>
+          <div className="progress-track" aria-hidden="true">
+            <span style={{ width: `${nextPercent}%` }} />
+          </div>
 
-              <div className="progress-track" aria-hidden="true">
-                <span style={{ width: `${lessonPercent}%` }} />
-              </div>
+          <div className="resume-panel__footer">
+            <span>
+              {nextCompleted === 0
+                ? `${nextTotal} steps · about 15 minutes`
+                : `${nextCompleted} of ${nextTotal} steps complete · ${
+                    nextTotal - nextCompleted
+                  } to go`}
+            </span>
+            <Link
+              className="button button--primary"
+              to={`/learn/${nextLesson.id}`}
+            >
+              {nextCompleted === 0 ? "Start lesson" : "Resume lesson"}
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <section className="resume-panel" aria-label="Curriculum complete">
+          <h2>Every lesson is complete.</h2>
+          <p>
+            Keep the concepts warm: run a mixed drill, or wait for the next
+            spaced review to come due.
+          </p>
+          <div className="resume-panel__footer">
+            <span>
+              {nextDueAt
+                ? `Next review ${formatDueDate(nextDueAt)}`
+                : "No reviews scheduled."}
+            </span>
+            <Link className="button button--primary" to="/drill">
+              Start drill
+            </Link>
+          </div>
+        </section>
+      )}
 
-              <div className="resume-panel__footer">
-                <span>
-                  {completed} of {total} steps complete
-                  {progress?.dueAt
-                    ? ` · review ${formatDueDate(progress.dueAt)}`
-                    : ""}
+      {laterLessons.length > 0 ? (
+        <section className="lesson-list" aria-label="Rest of the curriculum">
+          <h3 className="lesson-list__title">Up next</h3>
+          {laterLessons.map((lesson) => {
+            const completed = completedOf(lesson.id);
+            const total = lesson.steps.length;
+            const done = completed >= total;
+
+            return (
+              <Link
+                className="lesson-row"
+                key={lesson.id}
+                to={`/learn/${lesson.id}`}
+              >
+                <span className="lesson-row__body">
+                  <span className="eyebrow">{lesson.block}</span>
+                  <strong>{lesson.title}</strong>
                 </span>
-                <Link
-                  className="button button--primary"
-                  to={`/learn/${lesson.id}`}
-                >
-                  {completed === 0
-                    ? "Start lesson"
-                    : completed >= total
-                      ? "Review lesson"
-                      : "Resume lesson"}
-                </Link>
-              </div>
-            </article>
-          );
-        })}
+                <span className="lesson-row__status">
+                  {done
+                    ? "Completed · review anytime"
+                    : completed > 0
+                      ? `${completed} of ${total} steps`
+                      : `${total} steps`}
+                </span>
+                <span className="lesson-row__action" aria-hidden="true">
+                  →
+                </span>
+              </Link>
+            );
+          })}
+        </section>
+      ) : null}
+
+      <section className="dashboard__strip" aria-label="Practice and review">
+        <Link className="strip-card" to="/drill">
+          <strong>Mixed drill</strong>
+          <span>8 scenarios · pick the technique that fits</span>
+        </Link>
+        <div className="strip-card strip-card--static">
+          <strong>Spaced review</strong>
+          <span>
+            {dueCount > 0
+              ? `${dueCount} due now`
+              : nextDueAt
+                ? `Next review ${formatDueDate(nextDueAt)}`
+                : "Unlocks after you finish a lesson"}
+          </span>
+        </div>
       </section>
     </div>
   );

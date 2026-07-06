@@ -274,14 +274,115 @@ p {
     }
   }
 
-  &__grid {
+  &__strip {
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.7fr);
+    grid-template-columns: 1fr 1fr;
     gap: 20px;
+    margin-top: 20px;
 
-    @include tablet {
+    @include mobile {
       grid-template-columns: 1fr;
     }
+  }
+}
+
+.lesson-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 36px;
+
+  &__title {
+    margin: 0;
+    color: $ink-soft;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+}
+
+.lesson-row {
+  @include panel;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 26px;
+  border-radius: $radius-large;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $green;
+    transform: translateX(4px);
+  }
+
+  &__body {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+
+    .eyebrow {
+      margin: 0;
+      font-size: 0.68rem;
+    }
+
+    strong {
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  &__status {
+    color: $ink-soft;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  &__action {
+    color: $green;
+    font-weight: 800;
+  }
+
+  @include mobile {
+    flex-wrap: wrap;
+
+    &__status {
+      order: 3;
+      width: 100%;
+    }
+  }
+}
+
+.strip-card {
+  @include panel;
+  display: grid;
+  gap: 4px;
+  padding: 20px 26px;
+  border-radius: $radius-large;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $green;
+  }
+
+  &--static {
+    &:hover {
+      border-color: $line;
+    }
+  }
+
+  strong {
+    font-size: 0.95rem;
+  }
+
+  span {
+    color: $ink-soft;
+    font-size: 0.84rem;
   }
 }
 
