@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.bun-install/
+.bun-tmp/
+CLAUDE.local.md
+.claude/settings.local.json
+*.log
+.DS_Store
+.gstack/
+
+# Local disk-backed learner progress (dev only)
+.typedrill-progress.json
+.sensei-progress.json
+
+# personal notes, not project source
+todays-goal.md
+typescript-sensei.md
