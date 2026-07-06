@@ -386,6 +386,29 @@ export function LessonPage() {
           </div>
 
           <div className="lesson-card__response">
+            {isReviewing ? (
+              <div aria-live="polite">
+                {viewStep.kind === "choice" ? (
+                  <div className="choice-list">
+                    {viewStep.options.map((option) => (
+                      <label key={option.value} className="choice">
+                        <input type="radio" name={viewStep.id} disabled />
+                        <span>{option.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                ) : null}
+                {viewStep.kind === "code" ? (
+                  <pre className="lesson-card__code">
+                    <code>{viewStep.starterCode}</code>
+                  </pre>
+                ) : null}
+                <p>
+                  You already completed this step. Use Next to get back to
+                  where you left off.
+                </p>
+              </div>
+            ) : null}
             {!isReviewing && (
               <>
             {step.kind === "choice" ? (
