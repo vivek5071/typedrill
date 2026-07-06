@@ -1,4 +1,4 @@
-import type { CompactDiagnostic } from "./types";
+import type { CompactDiagnostic, ExerciseLanguage } from "./types";
 
 type TypecheckResponse = {
   id: string;
@@ -44,11 +44,14 @@ function getWorker() {
   return worker;
 }
 
-export function typecheck(code: string): Promise<CompactDiagnostic[]> {
+export function typecheck(
+  code: string,
+  language: ExerciseLanguage = "typescript",
+): Promise<CompactDiagnostic[]> {
   const id = crypto.randomUUID();
 
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
-    getWorker().postMessage({ id, code });
+    getWorker().postMessage({ id, code, language });
   });
 }

@@ -66,9 +66,14 @@ export type ShortAnswerStep = BaseStep & {
   errorFeedback: string;
 };
 
+// Which compiler mode grades a code step. "typescript" is the bare noLib
+// worker; "react" adds JSX, es2020+dom libs, and @types/react.
+export type ExerciseLanguage = "typescript" | "react";
+
 export type CodeStep = BaseStep & {
   kind: "code";
   starterCode: string;
+  language?: ExerciseLanguage;
   requiredPatterns: {
     pattern: string;
     message: string;
@@ -112,6 +117,16 @@ export type DrillItem = {
   options: { value: string; label: string }[];
   correctAnswer: string;
   rationale: string;
+};
+
+// A technology track: one folder of lessons/drills under src/content/<id>/.
+// Lesson ids must stay globally unique across tracks (progress is keyed by
+// lesson id, so tracks share one progress store with no migration).
+export type Track = {
+  id: string;
+  title: string;
+  lessons: Lesson[];
+  drills: DrillItem[];
 };
 
 export type CompactDiagnostic = {

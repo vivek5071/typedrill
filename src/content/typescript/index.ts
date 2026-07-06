@@ -1,15 +1,17 @@
-import type { Lesson } from "../../learning/types";
+import type { Track } from "../../learning/types";
 import { inferenceAndWideningLesson } from "./inference-and-widening";
 import { safeValuesLesson } from "./safe-values";
 import { discriminatedUnionLesson } from "./discriminated-unions";
+import { mixedDrills } from "./mixed-drills";
 
-// Curriculum order. The dashboard and router read from this list.
-export const lessons: Lesson[] = [
-  inferenceAndWideningLesson,
-  safeValuesLesson,
-  discriminatedUnionLesson,
-];
-
-export function getLesson(id: string): Lesson | undefined {
-  return lessons.find((lesson) => lesson.id === id);
-}
+// Lessons in curriculum order. The track registry in ../index.ts reads this.
+export const typescriptTrack: Track = {
+  id: "typescript",
+  title: "TypeScript",
+  lessons: [
+    inferenceAndWideningLesson,
+    safeValuesLesson,
+    discriminatedUnionLesson,
+  ],
+  drills: mixedDrills,
+};

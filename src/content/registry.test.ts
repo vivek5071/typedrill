@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { LessonStage } from "../../learning/types";
-import { getLesson, lessons } from "./index";
+import type { LessonStage } from "../learning/types";
+import { getLesson, lessons, tracks } from "./index";
 
 const EXPECTED_STAGES: LessonStage[] = [
   "pretest",
@@ -13,6 +13,15 @@ const EXPECTED_STAGES: LessonStage[] = [
 ];
 
 describe("lesson registry", () => {
+  it("exposes unique track ids with non-empty titles", () => {
+    const ids = tracks.map((track) => track.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    for (const track of tracks) {
+      expect(track.title.length).toBeGreaterThan(0);
+    }
+  });
+
   it("exposes unique lesson ids that getLesson can resolve", () => {
     const ids = lessons.map((lesson) => lesson.id);
     expect(new Set(ids).size).toBe(ids.length);

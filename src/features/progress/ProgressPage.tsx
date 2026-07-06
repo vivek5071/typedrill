@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { lessons } from "../../content/typescript";
+import { lessons } from "../../content";
 import {
   loadAllProgress,
   loadAttempts,

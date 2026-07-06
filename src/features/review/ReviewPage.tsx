@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
-import { lessons } from "../../content/typescript";
+import { lessons } from "../../content";
 import { insertIndent } from "../../learning/codeEditor";
 import { evaluateCodePatterns } from "../../learning/evaluator";
 import {
@@ -115,7 +115,7 @@ export function ReviewPage() {
     if (step.kind === "choice") {
       return selectedChoice === step.correctAnswer;
     }
-    const nextDiagnostics = await typecheck(code);
+    const nextDiagnostics = await typecheck(code, step.language);
     setDiagnostics(nextDiagnostics);
     const patternChecks = evaluateCodePatterns(code, step.requiredPatterns);
     return (

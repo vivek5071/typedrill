@@ -65,10 +65,16 @@ discriminated union on `kind`: `reading` → `choice` → `short-answer` → `co
 → `explanation` (explain-back) → `explanation` (interview follow-up). The
 `stage` field must follow that order; `registry.test.ts` enforces it.
 
-- **Registry:** `src/content/typescript/index.ts` exports `lessons` (curriculum
-  order) and `getLesson(id)`. The dashboard, `AppShell` nav, and the
-  `/learn/:lessonId` route all read from it. Adding a lesson = create the file,
-  add it to `lessons`. Nothing else is wired by hand.
+- **Registry:** content is organized in technology tracks (`Track` in
+  `src/learning/types.ts`). Each track lives in `src/content/<track>/index.ts`
+  and exports a `Track` (id, title, lessons in curriculum order, drills).
+  `src/content/index.ts` lists all tracks and exposes the flat aggregates
+  `lessons`, `drills`, and `getLesson(id)` — the dashboard, `AppShell` nav,
+  drill page, and the `/learn/:lessonId` route all read from it.
+  Adding a lesson = create the file, add it to its track. Adding a technology
+  = one folder exporting a `Track`, plus one entry in `tracks`. Lesson ids
+  must stay globally unique across tracks (`src/content/registry.test.ts`
+  enforces it); progress is keyed by lesson id, so tracks share one store.
 - **Player:** `src/features/lesson-player/LessonPage.tsx` resolves the lesson
   from the route param and drives every step kind generically.
 - **Progress:** persisted per lesson, keyed by `conceptId` = lesson id
@@ -88,16 +94,29 @@ means writing to these matchers:
 - `code` → the worker's diagnostics must be empty AND every `requiredPatterns`
   regex (case-insensitive) must match.
 
-### The `noLib` constraint on `code` steps
+### Worker language modes on `code` steps
 
-`src/workers/typescript.worker.ts` compiles exercise code with **`noLib: true`**
-and only suppresses diagnostic 2318 (missing global types). There is no DOM, no
-`Array`/`Promise`/`console`, no string/array methods. A `code` exercise that
-calls `.length`, `Array.isArray`, `.toUpperCase`, `console.log`, etc. will
-report errors and can never pass. Keep `code` steps to type-level and
-control-flow logic (annotations, narrowing via `typeof`, `as const`, switch
-exhaustiveness with a `never` sink). Verify each starter errors and each
-intended solution type-checks clean against these exact options before shipping.
+Compilation lives in `src/workers/checkCode.ts` (pure, unit-tested in
+`checkCode.test.ts`); `typescript.worker.ts` is a thin message wrapper. A
+`code` step picks its grader via the optional `language` field
+(`ExerciseLanguage`, default `"typescript"`).
+
+**`typescript` (default) — the `noLib` constraint.** Compiles with
+**`noLib: true`** and only suppresses diagnostic 2318 (missing global types).
+There is no DOM, no `Array`/`Promise`/`console`, no string/array methods. A
+`code` exercise that calls `.length`, `Array.isArray`, `.toUpperCase`,
+`console.log`, etc. will report errors and can never pass. Keep these `code`
+steps to type-level and control-flow logic (annotations, narrowing via
+`typeof`, `as const`, switch exhaustiveness with a `never` sink).
+
+**`react`** — compiles the exercise as `.tsx` with `jsx: react-jsx`, real
+`es2020` + `dom` libs, and the installed `@types/react`, all bundled into the
+worker as raw text (this is why the worker chunk is large). Hooks, JSX,
+component props, and DOM event types all type-check for real; imports from
+`"react"` resolve. Only `react` and `csstype` resolve — no other packages.
+
+For either mode, verify each starter errors and each intended solution
+type-checks clean against that mode's exact options before shipping.
 
 ## Product Rules
 

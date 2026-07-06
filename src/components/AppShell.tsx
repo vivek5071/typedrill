@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { lessons } from "../content/typescript";
+import { lessons } from "../content";
 
 const navItems = [
   { to: "/", label: "Today", end: true },

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { lessons } from "../../content/typescript";
+import { drills, lessons, tracks } from "../../content";
 import { getDueReviews } from "../../learning/review";
 import {
   loadAllProgress,
@@ -96,7 +96,7 @@ export function DashboardPage() {
 
       <section className="dashboard__hero">
         <div>
-          <p className="eyebrow">Interview sprint · Block 0 → Block 2</p>
+          <p className="eyebrow">Interview sprint · TypeScript + React</p>
           <h1>Continue where your understanding gets useful.</h1>
           <p className="lede">
             Work the curriculum in order. Each lesson ends with an explanation
@@ -165,32 +165,46 @@ export function DashboardPage() {
       {laterLessons.length > 0 ? (
         <section className="lesson-list" aria-label="Rest of the curriculum">
           <h3 className="lesson-list__title">Up next</h3>
-          {laterLessons.map((lesson) => {
-            const completed = completedOf(lesson.id);
-            const total = lesson.steps.length;
-            const done = completed >= total;
+          {tracks.map((track) => {
+            const trackLessons = track.lessons.filter(
+              (lesson) => lesson !== nextLesson,
+            );
+            if (trackLessons.length === 0) return null;
 
             return (
-              <Link
-                className="lesson-row"
-                key={lesson.id}
-                to={`/learn/${lesson.id}`}
-              >
-                <span className="lesson-row__body">
-                  <span className="eyebrow">{lesson.block}</span>
-                  <strong>{lesson.title}</strong>
-                </span>
-                <span className="lesson-row__status">
-                  {done
-                    ? "Completed · review anytime"
-                    : completed > 0
-                      ? `${completed} of ${total} steps`
-                      : `${total} steps`}
-                </span>
-                <span className="lesson-row__action" aria-hidden="true">
-                  →
-                </span>
-              </Link>
+              <Fragment key={track.id}>
+                {tracks.length > 1 ? (
+                  <p className="eyebrow">{track.title}</p>
+                ) : null}
+                {trackLessons.map((lesson) => {
+                  const completed = completedOf(lesson.id);
+                  const total = lesson.steps.length;
+                  const done = completed >= total;
+
+                  return (
+                    <Link
+                      className="lesson-row"
+                      key={lesson.id}
+                      to={`/learn/${lesson.id}`}
+                    >
+                      <span className="lesson-row__body">
+                        <span className="eyebrow">{lesson.block}</span>
+                        <strong>{lesson.title}</strong>
+                      </span>
+                      <span className="lesson-row__status">
+                        {done
+                          ? "Completed · review anytime"
+                          : completed > 0
+                            ? `${completed} of ${total} steps`
+                            : `${total} steps`}
+                      </span>
+                      <span className="lesson-row__action" aria-hidden="true">
+                        →
+                      </span>
+                    </Link>
+                  );
+                })}
+              </Fragment>
             );
           })}
         </section>
@@ -199,7 +213,7 @@ export function DashboardPage() {
       <section className="dashboard__strip" aria-label="Practice and review">
         <Link className="strip-card" to="/drill">
           <strong>Mixed drill</strong>
-          <span>8 scenarios · pick the technique that fits</span>
+          <span>{drills.length} scenarios · pick the technique that fits</span>
         </Link>
         <div className="strip-card strip-card--static">
           <strong>Spaced review</strong>

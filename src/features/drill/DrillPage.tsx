@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { getLesson } from "../../content/typescript";
-import { mixedDrills } from "../../content/typescript/mixed-drills";
+import { drills, getLesson } from "../../content";
 import { shuffleItems, summarizeDrill, type DrillResult } from "../../learning/drill";
 import { recordAttempt } from "../../persistence/db";
 
@@ -9,7 +8,7 @@ export function DrillPage() {
   // Shuffle item order (interleaving) and each item's options (so the correct
   // answer is not always in the same position), fixed for the session.
   const [items] = useState(() =>
-    shuffleItems(mixedDrills).map((drill) => ({
+    shuffleItems(drills).map((drill) => ({
       ...drill,
       options: shuffleItems(drill.options),
     })),

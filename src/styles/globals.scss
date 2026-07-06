@@ -887,6 +887,16 @@ p {
   }
 }
 
+.diagnostics--clean {
+  border-color: rgba($green, 0.35);
+  background: $green-light;
+
+  > strong {
+    margin-bottom: 0;
+    color: $green;
+  }
+}
+
 .diagnostic {
   display: grid;
   grid-template-columns: auto 1fr;

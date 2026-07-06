@@ -5,7 +5,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getLesson } from "../../content/typescript";
+import { getLesson } from "../../content";
 import { useLessonProgress } from "../../hooks/useLessonProgress";
 import { insertIndent } from "../../learning/codeEditor";
 import {
@@ -215,7 +215,7 @@ export function LessonPage() {
 
     if (step.kind === "code") {
       setCheckingTypes(true);
-      const nextDiagnostics = await typecheck(code);
+      const nextDiagnostics = await typecheck(code, step.language);
       const patternChecks = evaluateCodePatterns(code, step.requiredPatterns);
       const compilerPassed = nextDiagnostics.length === 0;
       const checks: ExerciseCheck[] = [
@@ -246,7 +246,7 @@ export function LessonPage() {
     if (step?.kind !== "code") return;
 
     setCheckingTypes(true);
-    setDiagnostics(await typecheck(code));
+    setDiagnostics(await typecheck(code, step.language));
     setCheckingTypes(false);
   }
 
@@ -457,7 +457,9 @@ export function LessonPage() {
             {step.kind === "code" ? (
               <div className="editor-shell">
                 <div className="editor-shell__bar">
-                  <span>exercise.ts</span>
+                  <span>
+                    {step.language === "react" ? "exercise.tsx" : "exercise.ts"}
+                  </span>
                   <button
                     type="button"
                     onClick={() => setCode(step.starterCode)}
@@ -487,7 +489,7 @@ export function LessonPage() {
             ) : null}
 
             {diagnostics && diagnostics.length === 0 ? (
-              <div className="diagnostics" aria-live="polite">
+              <div className="diagnostics diagnostics--clean" aria-live="polite">
                 <strong>No type errors.</strong>
               </div>
             ) : null}
