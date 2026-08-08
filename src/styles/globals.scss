@@ -111,7 +111,11 @@ p {
   backdrop-filter: blur(16px);
 
   @include mobile {
+    // The brand block plus five nav links do not fit on one row at 375px,
+    // and without wrapping the nav pushed the whole page 58px wide.
+    flex-wrap: wrap;
     align-items: flex-start;
+    gap: 4px 12px;
     min-height: auto;
     padding: 14px 18px 10px;
   }
