@@ -454,6 +454,13 @@ p {
     font-size: 0.72rem;
     font-weight: 800;
     text-transform: capitalize;
+
+    @include mobile {
+      // The panel is narrow enough on mobile that the eyebrow wraps under
+      // the absolutely-positioned status pill. Put the pill back in flow.
+      position: static;
+      margin-bottom: 12px;
+    }
   }
 
   &__footer {
