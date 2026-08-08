@@ -399,7 +399,7 @@ export function LessonPage() {
                   </div>
                 ) : null}
                 {viewStep.kind === "code" ? (
-                  <pre className="lesson-card__code">
+                  <pre className="code-block">
                     <code>{viewStep.starterCode}</code>
                   </pre>
                 ) : null}
