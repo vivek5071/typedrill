@@ -30,6 +30,22 @@ const ignoredDiagnosticCodes = new Set([
   2318, // Global types are intentionally omitted in the noLib typescript mode.
 ]);
 
+// The noLib typescript mode deliberately has no runtime surface: no `.length`,
+// no `.push`, no `console`. But without a global `Array`/`ReadonlyArray` the
+// compiler cannot give an array literal or an `as const` tuple a usable type at
+// all, so `ROLES[0]` reported "expression of type '0' can't be used to index
+// type '{}'" instead of the assignability error the lesson is teaching.
+//
+// These declarations carry an index signature and nothing else. Element types
+// and tuple indexing resolve correctly; every method still errors, so `code`
+// steps stay type-level as documented in AGENTS.md.
+const TYPESCRIPT_MODE_GLOBALS = `
+interface Array<T> { [index: number]: T; }
+interface ReadonlyArray<T> { readonly [index: number]: T; }
+`;
+
+const TYPESCRIPT_MODE_GLOBALS_FILE = "/libs/typedrill-globals.d.ts";
+
 const baseOptions: ts.CompilerOptions = {
   strict: true,
   noEmit: true,
@@ -129,9 +145,15 @@ export function check(
   const files = new Map(language === "react" ? reactModeFiles : undefined);
   files.set(fileName, code);
 
+  const rootFiles = [fileName];
+  if (language === "typescript") {
+    files.set(TYPESCRIPT_MODE_GLOBALS_FILE, TYPESCRIPT_MODE_GLOBALS);
+    rootFiles.unshift(TYPESCRIPT_MODE_GLOBALS_FILE);
+  }
+
   const options = optionsByLanguage[language];
   const host = createHost(files, options, fileName);
-  const program = ts.createProgram([fileName], options, host);
+  const program = ts.createProgram(rootFiles, options, host);
 
   return ts
     .getPreEmitDiagnostics(program)
