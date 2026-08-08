@@ -727,7 +727,14 @@ p {
 }
 
 .code-block {
+  // The prompt pane is roughly half the card, so any snippet wider than ~34
+  // characters used to be clipped with no scrollbar rendered — on the faded
+  // example that hid the ______ blank the learner has to fill. Wrap instead
+  // of scrolling: newlines and indentation are still preserved, and no
+  // snippet can hide content at any pane width.
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
   margin: 28px 0 0;
   padding: 22px;
   border: 1px solid #27332f;
