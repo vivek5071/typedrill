@@ -105,11 +105,18 @@ Compilation lives in `src/workers/checkCode.ts` (pure, unit-tested in
 
 **`typescript` (default) — the `noLib` constraint.** Compiles with
 **`noLib: true`** and only suppresses diagnostic 2318 (missing global types).
-There is no DOM, no `Array`/`Promise`/`console`, no string/array methods. A
+There is no DOM, no `Promise`/`console`, and no string or array methods. A
 `code` exercise that calls `.length`, `Array.isArray`, `.toUpperCase`,
 `console.log`, etc. will report errors and can never pass. Keep these `code`
 steps to type-level and control-flow logic (annotations, narrowing via
 `typeof`, `as const`, switch exhaustiveness with a `never` sink).
+
+The one exception is `TYPESCRIPT_MODE_GLOBALS` in `checkCode.ts`, which
+declares `Array<T>` and `ReadonlyArray<T>` carrying an index signature and
+nothing else. Without them the compiler cannot type an array literal or an
+`as const` tuple at all, so indexing one reported a `type '{}'` error instead
+of the assignability failure the lesson teaches. Element types and tuple
+indexing resolve; every method on them still errors.
 
 **`react`** — compiles the exercise as `.tsx` with `jsx: react-jsx`, real
 `es2020` + `dom` libs, and the installed `@types/react`, all bundled into the
