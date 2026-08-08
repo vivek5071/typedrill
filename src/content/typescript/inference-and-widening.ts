@@ -86,23 +86,23 @@ export const inferenceAndWideningLesson: Lesson = {
       kind: "choice",
       stage: "worked-example",
       eyebrow: "Predict before reading",
-      title: "What type does TypeScript infer for status?",
+      title: "What type does TypeScript infer for user.role?",
       instruction:
-        "status is declared with let. Choose the inferred type.",
+        "user is declared with const, without as const. Choose the inferred type of the role property.",
       code: objectExample,
       options: [
-        { value: "literal", label: '"loading"' },
+        { value: "literal", label: '"admin"' },
         { value: "string", label: "string" },
-        { value: "union", label: '"loading" | string' },
+        { value: "readonly", label: 'readonly "admin"' },
       ],
       correctAnswer: "string",
       successFeedback:
-        "Correct. let could be reassigned to any string, so TypeScript widens the inferred type to string.",
+        "Correct. const only locks the binding; user.role is still mutable, so its type widens to string. pinned.role keeps \"admin\" because of as const.",
       errorFeedback:
-        "It is declared with let, not const. A reassignable string binding widens to string.",
+        "const protects the variable, not the property. user.role stays mutable, so it widens to string; only the as const version keeps \"admin\".",
       hints: [
-        "Could the binding be reassigned to another string later?",
-        "Widening happens for let; const would have kept the literal.",
+        "Could you still assign a different string to user.role later?",
+        "Compare user.role with pinned.role: what does as const change?",
       ],
     },
     {

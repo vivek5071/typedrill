@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LessonStage } from "../learning/types";
-import { getLesson, lessons, tracks } from "./index";
+import { drills, getLesson, lessons, tracks } from "./index";
 
 const EXPECTED_STAGES: LessonStage[] = [
   "pretest",
@@ -51,11 +51,32 @@ describe("lesson registry", () => {
 
         if (step.kind === "short-answer") {
           expect(step.acceptedAnswers.length).toBeGreaterThan(0);
+          // One accepted value per blank, or the step is unanswerable.
+          const blanks = step.code?.match(/______/g)?.length ?? 0;
           for (const accepted of step.acceptedAnswers) {
-            expect(accepted.length).toBeGreaterThan(0);
+            expect(`${lesson.id}/${step.id}: ${accepted.length}`).toBe(
+              `${lesson.id}/${step.id}: ${blanks}`,
+            );
           }
         }
+
+        if (step.kind === "choice") {
+          const values = step.options.map((option) => option.value);
+          expect(values).toContain(step.correctAnswer);
+        }
       }
+    }
+  });
+
+  it("points every drill at a real lesson and a real option", () => {
+    const ids = drills.map((drill) => drill.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    for (const drill of drills) {
+      expect(getLesson(drill.conceptId)?.id).toBe(drill.conceptId);
+      expect(drill.options.map((option) => option.value)).toContain(
+        drill.correctAnswer,
+      );
     }
   });
 });

@@ -570,14 +570,11 @@ export function LessonPage() {
                     I don&apos;t know
                   </button>
                 ) : null}
-                {!isReviewing && !isPretest ? (
+                {!isReviewing && !isPretest && step.hints.length > 0 ? (
                   <button
                     className="button button--quiet"
                     type="button"
-                    disabled={
-                      step.hints.length === 0 ||
-                      hintIndex >= step.hints.length - 1
-                    }
+                    disabled={hintIndex >= step.hints.length - 1}
                     onClick={() =>
                       setHintIndex((current) =>
                         Math.min(current + 1, step.hints.length - 1),

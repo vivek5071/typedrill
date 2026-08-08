@@ -60,10 +60,12 @@ course material inside page components.
 ## Lesson content engine
 
 A lesson is a data object (`Lesson` in `src/learning/types.ts`), never a
-component. Each lesson is a fixed six-stage loop whose `steps` are a
-discriminated union on `kind`: `reading` → `choice` → `short-answer` → `code`
-→ `explanation` (explain-back) → `explanation` (interview follow-up). The
-`stage` field must follow that order; `registry.test.ts` enforces it.
+component. Each lesson is a fixed seven-stage loop whose `steps` are a
+discriminated union on `kind`: `choice` (pretest) → `reading` (mental model) →
+`choice` (worked example) → `short-answer` (faded example) → `code`
+(independent exercise) → `explanation` (explain-back) → `explanation`
+(interview follow-up). The `stage` field must follow that order;
+`registry.test.ts` enforces it.
 
 - **Registry:** content is organized in technology tracks (`Track` in
   `src/learning/types.ts`). Each track lives in `src/content/<track>/index.ts`
